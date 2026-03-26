@@ -266,3 +266,41 @@ docker run -p 5000:5000 project-genesis
 
 http://localhost:5000
 
+## Docker 
+
+1. Docker Optimization
+
+### Docker Layer History
+
+Output of `docker history dockerfile
+
+IMAGE          CREATED         CREATED BY                                      SIZE      COMMENT
+8d798cc42c8a   3 minutes ago   CMD ["python" "-m" "flask" "run" "--host" "0…   0B        buildkit.dockerfile.v0
+<missing>      3 minutes ago   EXPOSE &{[{{16 0} {16 0}}] 0xc000071700}        0B        buildkit.dockerfile.v0
+<missing>      3 minutes ago   COPY . . # buildkit                             10.7kB    buildkit.dockerfile.v0
+<missing>      3 minutes ago   RUN /bin/sh -c pip install --no-cache-dir -r…   55.9MB    buildkit.dockerfile.v0
+<missing>      4 minutes ago   COPY requirements.txt . # buildkit              251B      buildkit.dockerfile.v0
+<missing>      4 minutes ago   WORKDIR /app                                    0B        buildkit.dockerfile.v0
+<missing>      9 days ago      CMD ["python3"]                                 0B        buildkit.dockerfile.v0
+<missing>      9 days ago      RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0
+<missing>      9 days ago      RUN /bin/sh -c set -eux;   savedAptMark="$(a…   42MB      buildkit.dockerfile.v0
+<missing>      9 days ago      ENV PYTHON_SHA256=272179ddd9a2e41a0fc8e42e33…   0B        buildkit.dockerfile.v0
+<missing>      9 days ago      ENV PYTHON_VERSION=3.11.15                      0B        buildkit.dockerfile.v0
+<missing>      9 days ago      ENV GPG_KEY=A035C8C19219BA821ECEA86B64E628F8…   0B        buildkit.dockerfile.v0
+<missing>      9 days ago      RUN /bin/sh -c set -eux;  apt-get update;  a…   3.81MB    buildkit.dockerfile.v0
+<missing>      9 days ago      ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      9 days ago      ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0
+<missing>      10 days ago     # debian.sh --arch 'amd64' out/ 'trixie' '@1…   78.6MB    debuerreotype 0.17
+
+
+IMAGE CREATED CREATED BY SIZE
+CMD ["flask" "run" "--host=0.0.0.0"] 0B
+COPY . . 10.7kB
+RUN pip install --no-cache-dir -r requirements.txt 55.9MB
+COPY requirements.txt . 251B
+
+
+### Why Copying requirements.txt First Improves Build Speed
+
+Docker uses a layer caching mechanism during builds. By copying the `requirements.txt` file before the rest of the application code, Docker can cache the dependency installation layer. This means that dependencies will only be reinstalled if `requirements.txt` changes. If only application code changes, Docker will reuse the cached dependency layer, significantly speeding up the build process.
+
