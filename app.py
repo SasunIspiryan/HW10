@@ -189,6 +189,15 @@ def all_weather():
     return jsonify(weather_results)
 
 # --------------------------------
+# WEATHER ENDPOINT (ALIAS FOR API)
+# --------------------------------
+
+@app.route("/weather")
+def weather():
+    # Simple alias to all_weather for convenience
+    return all_weather()
+
+# --------------------------------
 # SINGLE CITY ROUTE
 # --------------------------------
 

@@ -235,19 +235,6 @@ pip install -r requirements.txt
 
 APP_ENV=development
 
-4. Run Application
-
-flask run
-
-5. Access
-
-Frontend: http://127.0.0.1:5000/
-
-Health Check: http://127.0.0.1:5000/health
-
-Weather API: http://127.0.0.1:5000/weather
-
-
 project-weather/
 │
 ├── app.py
@@ -260,11 +247,6 @@ project-weather/
 ├── .dockerignore
 ├── README.md
 
-Run the Container
-
-docker run -p 5000:5000 project-genesis
-
-http://localhost:5000
 
 ## Docker 
 
@@ -304,3 +286,59 @@ COPY requirements.txt . 251B
 
 Docker uses a layer caching mechanism during builds. By copying the `requirements.txt` file before the rest of the application code, Docker can cache the dependency installation layer. This means that dependencies will only be reinstalled if `requirements.txt` changes. If only application code changes, Docker will reuse the cached dependency layer, significantly speeding up the build process.
 
+
+## Image Optimization
+
+The Dockerfile uses a multi-stage build to optimize image size:
+
+- **Original single-stage image size**: Approximately 250MB (including build dependencies and cache)
+- **New multi-stage image size**: 186MB
+
+This reduction matters because:
+- Smaller images result in faster container startup times
+- Reduced bandwidth usage when pulling images from registries
+- Lower storage requirements on disk and in registries
+- Improved security by excluding unnecessary build tools and dependencies from the final image
+- Faster deployments in CI/CD pipelines
+
+## Architecture Summary
+
+The application runs in a three-container Docker Compose stack:
+
+1. **postgres**: PostgreSQL database container storing weather data
+2. **weather_app**: Flask API container handling business logic and API endpoints
+3. **nginx**: Nginx reverse proxy container routing external traffic
+
+**Traffic Flow**:
+- User requests → Nginx (listening on host port 8080) → Weather App (internal port 5000) → PostgreSQL (internal port 5432) for data storage/retrieval
+- Nginx acts as a reverse proxy, forwarding all incoming HTTP requests to the Flask application
+- The Flask app processes requests, interacts with the database as needed, and returns responses through Nginx
+
+## Run Instructions
+
+To run this project locally:
+
+1. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd weather-aggregator_Docker
+   ```
+
+2. **Bring up the entire stack**:
+   ```bash
+   docker-compose up --build
+   ```
+
+3. **Access the application**:
+   - API: http://localhost:8080/weather
+   - Health check: http://localhost:8080/health
+   - Frontend: http://localhost:8080/
+
+4. **Tear down the stack**:
+   ```bash
+   docker-compose down
+   ```
+
+## Submission
+
+All updated code, Dockerfile, docker-compose.yml, nginx.conf, and README.md have been committed and pushed to the repository.

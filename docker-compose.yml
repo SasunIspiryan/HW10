@@ -1,3 +1,6 @@
+# Docker Compose configuration for Weather Aggregator application
+# This file defines a three-service stack: PostgreSQL database, Flask API, and Nginx reverse proxy
+
 services:
   postgres:
     image: postgres:15
@@ -36,9 +39,23 @@ services:
       POSTGRES_PORT: "5432"
     command: python app.py
 
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_proxy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    networks:
+      - shared_network
+    depends_on:
+      - weather_app
+
 volumes:
   postgres_data:
 
 networks:
   shared_network:
     driver: bridge
+
+    
